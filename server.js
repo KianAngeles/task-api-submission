@@ -58,6 +58,35 @@ app.post('/tasks', (req, res) => {
   res.status(201).json(task);
 });
 
+app.put('/tasks/:id', (req, res) => {
+  const task = findTask(req.params.id);
+  if (!task) return sendTaskNotFound(res, req.params.id);
+
+  const { title, done } = req.body ?? {};
+
+  if (title === undefined && done === undefined) {
+    return res.status(400).json({ error: 'Provide title, done, or both' });
+  }
+  if (title !== undefined && !isValidTitle(title)) {
+    return res.status(400).json({ error: 'title must be a non-blank string' });
+  }
+  if (done !== undefined && typeof done !== 'boolean') {
+    return res.status(400).json({ error: 'done must be true or false' });
+  }
+
+  if (title !== undefined) task.title = title.trim();
+  if (done !== undefined) task.done = done;
+  res.json(task);
+});
+
+app.delete('/tasks/:id', (req, res) => {
+  const task = findTask(req.params.id);
+  if (!task) return sendTaskNotFound(res, req.params.id);
+
+  tasks.splice(tasks.indexOf(task), 1);
+  res.status(204).end();
+});
+
 // Express sends HTML errors by default; return JSON instead (e.g. for malformed request bodies).
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
