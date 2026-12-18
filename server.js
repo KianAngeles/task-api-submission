@@ -1,9 +1,12 @@
 const express = require('express');
+const swaggerUi = require('swagger-ui-express');
+const openapiDocument = require('./openapi.json');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
 
 // Tasks live in memory only, so restarting the server resets them.
 const tasks = [
