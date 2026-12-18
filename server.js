@@ -8,7 +8,6 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
 
-// Tasks live in memory only, so restarting the server resets them.
 const tasks = [
   { id: 1, title: 'Read the Express guide', done: true },
   { id: 2, title: 'Build the Task API', done: false },
@@ -90,7 +89,6 @@ app.delete('/tasks/:id', (req, res) => {
   res.status(204).end();
 });
 
-// Express sends HTML errors by default; return JSON instead (e.g. for malformed request bodies).
 app.use((err, req, res, next) => {
   if (res.headersSent) return next(err);
   if (err.type === 'entity.parse.failed') {
